@@ -116,28 +116,31 @@ def carica_dati(file_path, default_data=None):
 def salva_dati(file_path, dati):
     db = get_db()
     if "impostazioni" in file_path.lower():
+        if not dati:
+            return
         foglio = db.worksheet("Impostazioni")
+        righe = [["Chiave", "Valore"]] + [[k, v] for k, v in dati.items()]
         foglio.clear()
-        if dati:
-            righe = [["Chiave", "Valore"]] + [[k, v] for k, v in dati.items()]
-            foglio.update(values=righe, range_name="A1")
+        foglio.update(values=righe, range_name="A1")
     elif "preferiti" in file_path.lower():
+        if not dati:
+            return
         foglio = db.worksheet("Preferiti")
-        foglio.clear()
-        if not dati: return
         chiavi = list(dati[0].keys())
         righe = [chiavi]
         for item in dati:
             righe.append([item.get(k, "") for k in chiavi])
+        foglio.clear()
         foglio.update(values=righe, range_name="A1")
     else:
+        if not dati:
+            return
         foglio = db.worksheet("Storico")
-        foglio.clear()
-        if not dati: return
         chiavi = list(dati[0].keys())
         righe = [chiavi]
         for item in dati:
             righe.append([item.get(k, "") for k in chiavi])
+        foglio.clear()
         foglio.update(values=righe, range_name="A1")
 
 storico = carica_dati(FILE_STORICO, [])
