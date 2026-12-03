@@ -806,7 +806,7 @@ with tab4:
     media_pro = int(tot_pro_sett / giorni_tracciati) if tot_pro_sett > 0 else 0
     media_fat = int(tot_fat_sett / giorni_tracciati) if tot_fat_sett > 0 else 0
 
-  # 2. GENERAZIONE GRAFICO A BARRE HTML/CSS
+    # 2. GENERAZIONE GRAFICO A BARRE HTML/CSS
     target_k = int(impostazioni.get('target_cal', 2800))
     barre_html = ""
     giorni_html = ""
@@ -892,14 +892,29 @@ with tab4:
         
         st.markdown("<h4 style='color: #FFFFFF; font-size: 16px; font-weight: 600; margin-bottom: 15px;'>Pasti Consumati</h4>", unsafe_allow_html=True)
         
-        for p in pasti_storico:
-            st.markdown(f"""
-            <div style="background-color: #1C1C1E; border-radius: 12px; padding: 12px; margin-bottom: 8px;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="color: #FFFFFF; font-size: 14px; font-weight: 600;">{p['nome']}</div>
-                    <div style="color: #FA114F; font-size: 16px; font-weight: 800;">{p['cal']} <span style="font-size: 10px; color: #8E8E93;">kcal</span></div>
+        for idx, p in enumerate(pasti_storico):
+            col_info, col_btn = st.columns([4, 1])
+            with col_info:
+                st.markdown(f"""
+                <div style="background-color: #1C1C1E; border-radius: 12px; padding: 12px; margin-bottom: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="color: #FFFFFF; font-size: 14px; font-weight: 600;">{p['nome']}</div>
+                        <div style="color: #FA114F; font-size: 16px; font-weight: 800;">{p['cal']} <span style="font-size: 10px; color: #8E8E93;">kcal</span></div>
+                    </div>
                 </div>
-            </div>
-            """, unsafe_allow_html=True)
+                """, unsafe_allow_html=True)
+            with col_btn:
+                if st.button("⭐", key=f"fav_storico_{giorno_sel}_{idx}", help="Salva nei Preferiti", use_container_width=True):
+                    nuovo_pref = {
+                        "id": str(uuid.uuid4()),
+                        "nome": p["nome"],
+                        "cal": p["cal"],
+                        "pro": p["pro"],
+                        "carb": p["carb"],
+                        "fat": p["fat"]
+                    }
+                    preferiti.append(nuovo_pref)
+                    salva_dati(FILE_PREFERITI, preferiti)
+                    st.toast(f"Salvato '{p['nome']}' nei Preferiti!", icon="⭐")
     else:
         st.info("Nessun pasto salvato per questa data.")
